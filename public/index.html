@@ -2,198 +2,144 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A Birthday Surprise</title>
-<meta name="claude:search" content="An interactive birthday surprise website with a midnight countdown, a gift to open, fireworks, a cake with candles to blow out, photo memories, flip cards and a love letter.">
+<title>The Museum of You</title>
+<meta name="claude:search" content="An interactive birthday website styled as a private art museum. Visitors tear a ticket, explore photos with a torch, develop a picture, solve a photo puzzle, make a wish, and read a Tamil poem and a letter.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Noto+Serif+Tamil:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--night:#14081f;--plum:#3a1248;--rose:#ff5c8a;--gold:#ffd27a;--cream:#fff4ea}
+:root{--wall:#f4ebdd;--ink:#3d1f2b;--wine:#8c2f4b;--gold:#c59b52}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at top,var(--plum),var(--night) 65%) fixed;color:var(--cream);font:500 20px/1.5 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
-h1,h2{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.2}
-h1{font-size:clamp(54px,14vw,120px);color:var(--gold);text-shadow:0 0 30px #ff5c8a99}
-h2{font-size:clamp(42px,9vw,68px);color:var(--gold);margin-bottom:8px}
-button{font:700 20px 'Cormorant Garamond',serif;border:0;border-radius:40px;padding:12px 30px;background:linear-gradient(135deg,var(--rose),#c2367a);color:#fff;cursor:pointer;box-shadow:0 8px 24px #ff5c8a55}
-button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
-.screen,section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 20px}
-.screen{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,var(--plum),var(--night) 70%);padding:20px}
+body{background:radial-gradient(ellipse at 50% 0,#fffaf0,var(--wall) 55%,#e6d5c0) fixed;color:var(--ink);font:500 20px/1.45 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
+.room{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;gap:14px}
+.room.on{display:flex;animation:enter 1s ease both}
+@keyframes enter{from{opacity:0;transform:scale(1.06)}}
+h1,h2{font:400 clamp(42px,11vw,70px)/1.2 'Great Vibes',cursive;color:var(--wine)}
+.tag{letter-spacing:5px;text-transform:uppercase;font-size:15px;color:#8a6a30}
+button{font:700 19px 'Cormorant Garamond',serif;border:1px solid var(--gold);border-radius:40px;padding:11px 28px;background:var(--wine);color:#fff8ea;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.quiet{background:none;border:0;color:var(--ink);text-decoration:underline;font-size:16px}
+.frame{width:min(330px,82vw,44vh);aspect-ratio:3/4;position:relative;border:12px solid var(--gold);border-image:linear-gradient(135deg,#8d6a2f,#f6dfa0,#a67c35,#f3d58c,#7d5b27) 1;box-shadow:0 26px 50px #3d1f2b55;background:#fff;overflow:hidden;flex:none}
+.frame img,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plaque{background:#fffaf0;border:1px solid var(--gold);padding:10px 18px;max-width:340px;font-style:italic;box-shadow:0 6px 16px #3d1f2b22}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.seal{font-size:54px;background:none;border:0;color:var(--wine)}
+.clock{font-size:42px;font-variant-numeric:tabular-nums;color:var(--wine)}
+.ticket{display:flex;width:min(350px,92vw);color:var(--ink);padding:0;border:0;background:none;border-radius:0;filter:drop-shadow(0 16px 20px #3d1f2b44)}
+.ticket span{background:#fffaf0;padding:22px 14px;border:2px solid var(--gold);transition:transform .9s,opacity .9s}
+.ticket span:first-child{flex:1}
+.ticket span:last-child{border-left:3px dashed var(--gold);writing-mode:vertical-rl;letter-spacing:4px}
+.ticket.torn span:last-child{transform:translate(50px,60px) rotate(30deg);opacity:0}
+.ticket b{display:block;font:400 34px 'Great Vibes',cursive;color:var(--wine)}
+#dark{touch-action:none;cursor:crosshair}
+#devWrap{touch-action:none;cursor:grab;background:#cdbb9c}
+#devImg{filter:blur(18px) sepia(1) brightness(1.6) contrast(.5);pointer-events:none}
+meter{width:min(300px,80vw);height:18px}
+#puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+#puzzle button{border:0;border-radius:0;padding:0;background-color:var(--wall);background-image:url(photos/3.jpg);background-size:300% 300%}
+#puzzle button.pick{outline:4px solid var(--wine);outline-offset:-4px;filter:brightness(1.2)}
+#puzzle.done{gap:0}
+.cake{font-size:110px;line-height:1;margin:10px}
+#hold{width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p,0)*1%),var(--wine) 0);border:0;user-select:none;-webkit-user-select:none;touch-action:none}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row .frame{width:min(150px,28vw);border-width:7px}
+.ta{display:block;font:500 16px/1.9 'Noto Serif Tamil',serif;font-style:normal;margin-top:8px;white-space:pre-line}
+.poem{max-width:420px;border-block:1px solid var(--gold);padding:18px 8px}
+.poem h3{font:700 20px/1.6 'Noto Serif Tamil',serif;color:var(--wine)}
+.poem .ta{font-size:17px;margin-top:14px}
+.letter{max-width:520px;background:#fffdf7;padding:26px;text-align:left;white-space:pre-wrap;box-shadow:0 14px 40px #3d1f2b33;transform-origin:top;animation:unfold 1.2s ease both}
+@keyframes unfold{from{transform:perspective(700px) rotateX(-90deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<style>
-.clock{display:flex;gap:10px;margin:26px 0}
-.clock div{width:76px;padding:12px 0;border-radius:16px;background:#ffffff14;border:1px solid #ffd27a55}
-.clock b{display:block;font-size:36px;color:var(--gold);font-variant-numeric:tabular-nums}
-.heart{font-size:64px;background:none;box-shadow:none;color:var(--rose);animation:beat 1.2s infinite}
-@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}}
-.gift{width:190px;height:170px;position:relative;margin:80px 0 30px;background:none;box-shadow:none;padding:0;border-radius:0;animation:bob 2s ease-in-out infinite}
-.gift i{position:absolute;display:block}
-.box{inset:40px 10px 0;background:linear-gradient(var(--rose),#a82465);border-radius:8px}
-.lid{left:0;right:0;top:14px;height:38px;background:#ff7aa0;border-radius:8px;transition:transform .8s,opacity .8s}
-.rib{left:82px;width:26px;top:14px;bottom:0;background:var(--gold)}
-.bow{left:55px;top:-16px;width:80px;height:32px;border:9px solid var(--gold);border-radius:50%;transition:opacity .4s}
-.open .lid{transform:translate(70px,-150px) rotate(40deg);opacity:0}.open .bow{opacity:0}
-@keyframes bob{50%{transform:translateY(-12px) rotate(2deg)}}
-</style>
-<div class="screen" id="lock">
-  <button class="heart" id="secret" aria-label="heart">♥</button>
-  <h2>Something is waiting for you</h2>
-  <p>It opens the moment your day begins.</p>
-  <div class="clock"><div><b id="d">0</b>days</div><div><b id="h">0</b>hours</div><div><b id="m">0</b>mins</div><div><b id="s">0</b>secs</div></div>
-  <p><em>No peeking.</em></p>
-</div>
-<div class="screen" id="giftScreen" hidden>
-  <h2>For you, <span class="nm"></span></h2>
-  <button class="gift" id="gift" aria-label="Open your gift"><i class="box"></i><i class="lid"></i><i class="rib"></i><i class="bow"></i></button>
-  <p>Tap your gift. Turn your sound on.</p>
-</div>
-
-<main id="main" hidden>
-<style>
-.hero p{max-width:520px;font-size:24px}
-.down{margin-top:36px}
-</style>
-<section class="hero">
-  <p>1 January</p>
-  <h1>Happy Birthday<br><span class="nm"></span></h1>
-  <p>The whole world sets off fireworks on your day. I think it knows.</p>
-  <button class="down" data-go="#balS">Start the party ↓</button>
+<section class="room on" id="lock">
+  <button class="seal" id="seal" aria-label="museum seal">❦</button>
+  <p class="tag">A private collection</p>
+  <h1>The Museum of You</h1>
+  <p>Opens at midnight India time, for one visitor only.</p>
+  <div class="clock" id="clock" role="timer">00:00:00</div>
 </section>
 
-<style>
-.balloons{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:36px 0 60px;max-width:520px}
-.bal{width:84px;height:104px;padding:0;border-radius:50% 50% 48% 48%;position:relative;animation:bob 2.4s ease-in-out infinite;font-size:24px}
-.bal:nth-child(even){animation-delay:-1.2s}
-.bal::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:40px;background:#fff6}
-.bal.popped{background:none;box-shadow:none;animation:none;color:var(--gold);font:36px 'Great Vibes',cursive}
-.bal.popped::after{display:none}
-</style>
-<section id="balS">
-  <h2>Pop the balloons</h2>
-  <p>Each one hides a word. Pop them all.</p>
-  <div class="balloons" id="balloons"></div>
-  <p id="balMsg" aria-live="polite"></p>
-  <button data-go="#cakeS">Your cake is waiting ↓</button>
+<section class="room" id="ticketRoom">
+  <h2>Happy Birthday, <span class="nm"></span></h2>
+  <p>Your museum is open. Tap the ticket to tear it.</p>
+  <button class="ticket" id="ticket"><span><small class="tag">Admit one</small><b>The Museum of You</b>1 January 2027</span><span>ONLY YOU</span></button>
 </section>
 
-<style>
-.cake{position:relative;width:280px;height:250px;margin:30px 0}
-.tier{position:absolute;left:50%;transform:translateX(-50%);border-radius:14px 14px 6px 6px;background:linear-gradient(#fff4ea 0 18px,#ff8fb0 18px,#d9477f)}
-.t1{width:270px;height:80px;bottom:0}.t2{width:200px;height:70px;bottom:78px}
-.candles{touch-action:none;position:absolute;bottom:146px;left:0;right:0;display:flex;justify-content:center;gap:22px}
-.candle{width:22px;height:96px;background:none;box-shadow:none;border-radius:0;padding:0;position:relative}
-.candle::after{content:"";position:absolute;bottom:0;left:6px;width:10px;height:58px;background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#fff 6px 12px);border-radius:3px}
-.candle::before{content:"";position:absolute;bottom:60px;left:3px;width:16px;height:28px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff,#ffd27a 40%,#ff7a2f);box-shadow:0 0 24px 8px #ffb34788;animation:flick .25s infinite alternate}
-.candle.out::before{display:none}
-@keyframes flick{to{transform:scale(.88,1.08) rotate(3deg)}}
-</style>
-<section id="cakeS">
-  <h2>Make a wish</h2>
-  <p>Close your eyes, wish, then swipe across the flames to blow them out.</p>
-  <div class="cake"><div class="candles" id="candles"></div><div class="tier t2"></div><div class="tier t1"></div></div>
-  <p id="wish" aria-live="polite"></p>
-  <button data-go="#gameS">Play a little game ↓</button>
+<section class="room" id="r1">
+  <p class="tag">Room one</p><h2>Find the light</h2>
+  <p id="h1t">The room is dark. Drag your finger to search.</p>
+  <div class="frame"><img src="photos/1.jpg" alt="Indigo dress on the stairs"><canvas id="dark" aria-label="drag to search with a torch"></canvas></div>
+  <p class="plaque" id="p1" hidden>“Indigo and Rose.” I would find you in any dark room.<span class="ta" lang="ta">இருளிலும் ஒளிரும் நிலவு நீ,
+என் தேடல் முடியும் இடம் நீ.</span></p>
+  <button id="lights">Turn on the lights</button>
+  <button data-next="r2" id="n1" hidden>Next room →</button>
 </section>
 
-<style>
-#arena{position:relative;width:min(520px,100%);height:380px;margin:20px 0;border-radius:24px;border:1px solid #ffd27a55;background:#ffffff0d;overflow:hidden;touch-action:manipulation}
-#arena .fall{position:absolute;top:-60px;width:60px;height:60px;padding:0;background:none;box-shadow:none;font-size:42px;color:var(--rose);animation:drop 3.2s linear forwards}
-@keyframes drop{to{top:100%}}
-#start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
-meter{width:min(320px,90%);height:22px}
-</style>
-<section id="gameS">
-  <h2>Catch my heart</h2>
-  <p>Tap 15 falling hearts to fill the love meter.</p>
-  <div id="arena"><button id="start">Play ♥</button></div>
-  <meter id="meter" min="0" max="15" value="0" aria-label="love meter"></meter>
-  <p id="gameMsg" aria-live="polite">0 / 15</p>
-  <button data-go="#memS">Our memories ↓</button>
+<section class="room" id="r2">
+  <p class="tag">Room two</p><h2>Develop the memory</h2>
+  <p>Rub the picture gently until it appears.</p>
+  <div class="frame" id="devWrap"><img id="devImg" src="photos/2.jpg" alt="Sitting quietly by the wooden door" draggable="false"></div>
+  <meter id="dm" max="100" value="0" aria-label="developing"></meter>
+  <p class="plaque" id="p2" hidden>“The Quiet One.” Even your silence is something I love.<span class="ta" lang="ta">மௌனமாய் நீ அமர்ந்தாலும்
+உன் கண்கள் கவிதை பேசும்.</span></p>
+  <button id="devNow" class="quiet">Develop it for me</button>
+  <button data-next="r3" id="n2" hidden>Next room →</button>
 </section>
 
-<style>
-.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;margin:28px 0;max-width:900px}
-.pol{background:var(--cream);color:#3a1248;padding:12px 12px 8px;width:230px;border-radius:4px;box-shadow:0 14px 34px #0008;transform:rotate(-4deg);transition:transform .3s}
-.pol:nth-child(even){transform:rotate(4deg)}
-.pol:hover,.pol:focus{transform:scale(1.08)}
-.pic{width:206px;height:206px;display:grid;place-items:center;font-size:74px;object-fit:cover}
-.pol p{font-family:'Great Vibes',cursive;font-size:28px}
-</style>
-<section id="memS">
-  <h2>Little moments, big love</h2>
-  <div class="wall" id="wall"></div>
-  <button data-go="#whyS">Why I love you ↓</button>
+<section class="room" id="r3">
+  <p class="tag">Room three</p><h2>Piece by piece</h2>
+  <p>Tap two pieces to swap them.</p>
+  <div class="frame" id="puzzle"></div>
+  <p class="plaque" id="p3" hidden>“Sunshine and Sage.” Every piece of you, exactly where it belongs.<span class="ta" lang="ta">பச்சை இலையும் மஞ்சள் வெயிலும்
+உன்னிடம் அழகு கற்றன.</span></p>
+  <button id="solve" class="quiet">Solve it for me</button>
+  <button data-next="r4" id="n3" hidden>Next room →</button>
 </section>
 
-<style>
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;width:min(760px,100%);margin:28px 0}
-.card{height:180px;perspective:800px;background:none;box-shadow:none;padding:0;border-radius:18px}
-.card span{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s}
-.card.on span{transform:rotateY(180deg)}
-.card i{position:absolute;inset:0;display:grid;place-items:center;padding:14px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-style:normal}
-.card i:first-child{background:linear-gradient(135deg,#7b2a7a,#c2367a);font-size:52px;color:var(--gold)}
-.card i:last-child{background:var(--cream);color:#3a1248;transform:rotateY(180deg)}
-</style>
-<section id="whyS">
-  <h2>Reasons I love you</h2>
-  <p>Tap each card.</p>
-  <div class="cards" id="cards"></div>
-  <button data-go="#scratchS">A secret ↓</button>
+<section class="room" id="r4">
+  <p class="tag">Room four</p><h2>The wishing room</h2>
+  <div class="cake" id="cake" aria-hidden="true">🎂</div>
+  <p id="wt">Close your eyes. Press and hold while you wish.</p>
+  <button id="hold">Hold to wish</button>
+  <button data-next="r5" id="n4" hidden>The last room →</button>
 </section>
 
-<style>
-.scratch{position:relative;width:min(340px,100%);height:200px;margin:24px 0;border-radius:18px;overflow:hidden;background:var(--cream);color:#3a1248;display:grid;place-items:center;padding:20px}
-.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-</style>
-<section id="scratchS">
-  <h2>A secret message</h2>
-  <p>Scratch the gold card with your finger.</p>
-  <div class="scratch"><p id="secretMsg"></p><canvas id="sc" aria-label="scratch card"></canvas></div>
-  <button id="reveal">Reveal it for me</button><br>
-  <button data-go="#wheelS">Spin for your gift ↓</button>
-</section>
+<section class="room" id="r5">
+  <p class="tag">The final room</p><h2>My favourite collection</h2>
+  <div class="row">
+    <div class="frame"><img src="photos/1.jpg" alt=""></div><div class="frame"><img src="photos/2.jpg" alt=""></div>
+    <div class="frame"><img src="photos/3.jpg" alt=""></div>
+  </div>
+  <article class="poem" lang="ta">
+    <h3>புத்தாண்டின் முதல் பூ</h3>
+    <p class="ta">ஊரெல்லாம் வெடி வெடித்து
+புது வருடம் என்றார்கள்,
+எனக்கோ அது
+நீ பிறந்த நன்னாள்.
 
-<style>
-.wheelbox{position:relative;margin:30px 0 16px}
-.wheelbox::before{content:"▼";position:absolute;top:-26px;left:50%;transform:translateX(-50%);color:var(--gold);z-index:1}
-#wheel{width:280px;height:280px;border-radius:50%;border:8px solid var(--gold);position:relative;transition:transform 4s cubic-bezier(.15,.7,.1,1);background:conic-gradient(#c2367a 0 60deg,#6a3fb5 0 120deg,#ff5c8a 0 180deg,#7b2a7a 0 240deg,#d9477f 0 300deg,#4b2a8a 0)}
-#wheel span{position:absolute;left:50%;top:50%;margin:-20px;font-size:32px;width:40px;height:40px;line-height:40px}
-</style>
-<section id="wheelS">
-  <h2>Your birthday gift</h2>
-  <div class="wheelbox"><div id="wheel"></div></div>
-  <button id="spin">Spin the wheel</button>
-  <p id="prize" aria-live="polite" style="font-size:28px;min-height:90px"></p>
-  <button data-go="#letterS">One more thing ↓</button>
-</section>
+நள்ளிரவு வானம்
+வண்ணங்கள் தூவியது,
+ஒரு தேவதை பிறந்ததைக்
+கொண்டாடத்தான் போலும்.
 
-<style>
-.paper{background:var(--cream);color:#3a1248;max-width:600px;width:100%;padding:34px 26px;border-radius:8px;text-align:left;white-space:pre-wrap;min-height:380px;box-shadow:0 20px 60px #0009;margin:24px 0;font-size:22px}
-</style>
-<section id="letterS">
-  <h2>A letter for you</h2>
-  <button id="read">💌 Open the letter</button>
-  <div class="paper" id="paper" hidden></div>
-  <button data-go="#endS">The last surprise ↓</button>
-</section>
+அன்பை அள்ளித் தரும் அழகி நீ,
+அக்கறையில் அன்னை நீ,
+சிரிப்பில் சின்னக் குழந்தை நீ,
+என் நெஞ்சின் செல்லம் நீ.
 
-<style>
-.ask{display:flex;gap:18px;margin:30px;position:relative;min-height:60px}
-#no{background:#ffffff22;box-shadow:none;transition:transform .2s}
-</style>
-<section id="endS">
-  <h2>One last question</h2>
-  <p style="font-size:28px">Will you let me celebrate every birthday with you?</p>
-  <div class="ask"><button id="yes">Yes ♥</button><button id="no">No</button></div>
-  <h1 id="final" hidden>Forever it is</h1>
-  <p id="sign"></p>
+நாட்காட்டி மாறும்,
+வருடங்கள் ஓடும்,
+உன்மேல் என் அன்பு மட்டும்
+நாளுக்கு நாள் கூடும்.
+
+இனிய பிறந்தநாள் வாழ்த்துகள், என் அன்பே!</p>
+  </article>
+  <button id="open">Read the curator's letter</button>
+  <div class="letter" id="letter" hidden></div>
 </section>
-</main>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script>
@@ -201,162 +147,93 @@ meter{width:min(320px,90%);height:22px}
 const CONFIG = {
   name: "My Love",
   from: "Yours, always",
-  unlock: new Date(2027, 0, 1, 0, 0, 0),   // midnight on her phone's clock
-  photos: [ // set src to an image to replace the emoji
-    {emoji:"🌅", caption:"Our first hello", src:""},
-    {emoji:"☕", caption:"Endless talks", src:""},
-    {emoji:"🌙", caption:"Late night calls", src:""},
-    {emoji:"✨", caption:"More to come", src:""}
-  ],
-  reasons: ["Your smile fixes my worst days.","You listen, even to my silliest stories.","You make ordinary days feel special.","Your kind heart.","The way you laugh.","With you, I feel at home."],
-  words: ["You","are","my","favorite","person"],
-  secret: "Another year of you is the best gift I could ask for.",
-  gifts: [["🍽️","a dinner date"],["🎬","a movie night, your pick"],["🥞","breakfast in bed"],["🌆","a long walk together"],["🌟","one wish, anything reasonable"],["🤗","unlimited hugs all day"]],
-  letter: "My love,\n\nWhile everyone else is celebrating a new year, I am celebrating you.\n\nThank you for your patience, your laughter and the way you care. You make my life warmer just by being in it.\n\nI hope this year gives you everything you have been quietly wishing for. I want to be there when it does.\n\nHappy birthday.\n\nI love you."
+  unlock: new Date('2027-01-01T00:00:00+05:30'),   // midnight in India (IST)
+  letter: "My love,\n\nI could not buy you a museum, so I built one.\n\nYou care for people quietly, in small ways, without being asked. And you are so easy to love.\n\nI hope this year takes care of you the way you take care of others.\n\nHappy birthday.\n\n"
 };
 const $ = s => document.querySelector(s);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 document.querySelectorAll('.nm').forEach(e => e.textContent = CONFIG.name);
-$('#sign').textContent = CONFIG.from;
+function go(id){ document.querySelectorAll('.room').forEach(r => r.classList.toggle('on', r.id === id)); scrollTo(0,0); if (id === 'r1') paintDark(); if (id === 'r5') show(10); }
+document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => go(b.dataset.next));
 
-// countdown (tap the heart 5 times to preview)
-let taps = 0, timer = setInterval(tick, 1000);
-function unlock(){ clearInterval(timer); $('#lock').hidden = true; $('#giftScreen').hidden = false; }
+// countdown; tap the seal 5 times to preview
+let taps = 0;
+const timer = setInterval(tick, 1000);
+function unlock(){ clearInterval(timer); go('ticketRoom'); }
 function tick(){
-  let t = Math.floor((CONFIG.unlock - Date.now()) / 1000);
+  const t = Math.floor((CONFIG.unlock - Date.now())/1000);
   if (t <= 0) return unlock();
-  $('#d').textContent = Math.floor(t/86400); $('#h').textContent = Math.floor(t/3600)%24;
-  $('#m').textContent = Math.floor(t/60)%60; $('#s').textContent = t%60;
+  $('#clock').textContent = [Math.floor(t/3600), Math.floor(t/60)%60, t%60].map(n => String(n).padStart(2,'0')).join(':');
 }
 tick();
-$('#secret').onclick = () => { if (++taps >= 5) unlock(); };
+$('#seal').onclick = () => { if (++taps === 5) unlock(); };
 
-// fireworks, confetti, floating hearts
-const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], W, H;
-function size(){ const r = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W*r; cv.height = H*r; cx.setTransform(r,0,0,r,0,0); }
-size(); addEventListener('resize', size);
-const colors = ['#ff5c8a','#ffd27a','#fff4ea','#b58cff','#6fe3d6'];
-function burst(x, y, n = 70){
-  const c = colors[Math.random()*colors.length|0];
-  for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, v = 2+Math.random()*4; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,life:1,c,r:2.5}); }
-}
-function show(count){ for (let i=0;i<count;i++) setTimeout(() => burst(W*(.1+Math.random()*.8), H*(.1+Math.random()*.45)), i*350); }
-let frame = 0;
-(function loop(){
-  requestAnimationFrame(loop); cx.clearRect(0,0,W,H);
-  if (++frame % 25 === 0 && !$('#main').hidden) parts.push({x:Math.random()*W,y:H+10,vx:0,vy:-1-Math.random(),g:0,life:2.5,c:'#ff5c8a',h:10+Math.random()*16});
-  parts = parts.filter(p => p.life > 0);
-  for (const p of parts){
-    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .98; p.life -= p.h ? .004 : .014;
-    cx.globalAlpha = Math.min(1, p.life) * (p.h ? .45 : 1); cx.fillStyle = p.c;
-    if (p.h){ cx.font = p.h+'px serif'; cx.fillText('♥', p.x + Math.sin(p.y/40)*12, p.y); }
-    else { cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); }
-  }
-  cx.globalAlpha = 1;
-})();
-addEventListener('pointerdown', e => { if (!$('#main').hidden && !e.target.closest('button')) burst(e.clientX, e.clientY, 24); });
+// fireworks
+const fx = $('#fx'), c = fx.getContext('2d'); let parts = [];
+function size(){ fx.width = innerWidth; fx.height = innerHeight; } size(); addEventListener('resize', size);
+function burst(x,y){ const col = ['#c59b52','#d9557a','#8c2f4b','#e8a04a','#7f9a5a'][Math.random()*5|0];
+  for (let i=0;i<60;i++){ const a = i/60*6.283, v = 2+Math.random()*4; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col}); } }
+function show(n){ for (let i=0;i<n;i++) setTimeout(() => burst(innerWidth*(.1+Math.random()*.8), innerHeight*(.1+Math.random()*.5)), i*300); }
+(function loop(){ requestAnimationFrame(loop); c.clearRect(0,0,fx.width,fx.height); parts = parts.filter(p => p.l > 0);
+  for (const p of parts){ p.x += p.vx; p.y += p.vy; p.vx *= .98; p.vy += .05; p.l -= .014; c.globalAlpha = Math.max(0,p.l); c.fillStyle = p.col; c.fillRect(p.x,p.y,4,4); } })();
 
-// music: the Happy Birthday melody played as a soft music box
+// music box
 let audio;
-function play(){
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
-    const notes = [[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
-    let t = audio.currentTime + .2;
-    for (const [f,b] of notes){
-      const o = audio.createOscillator(), g = audio.createGain(); o.type = 'triangle'; o.frequency.value = f*1;
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+b*.55);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t+b*.6); t += b*.5;
-    }
-  } catch(e) {}
-}
+function play(){ try {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
+  const n = [[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
+  let t = audio.currentTime + .2;
+  for (const [f,b] of n){ const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.16,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+b*.55); o.connect(g).connect(audio.destination); o.start(t); o.stop(t+b*.6); t += b*.5; }
+} catch(e) {} }
 
-$('#gift').onclick = () => {
-  $('#gift').onclick = null; $('#gift').classList.add('open'); play(); show(10);
-  setTimeout(() => { $('#giftScreen').hidden = true; $('#main').hidden = false; scrollTo(0,0); show(8); }, 1500);
-};
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => $(b.dataset.go).scrollIntoView({behavior:'smooth'}));
+$('#ticket').onclick = () => { $('#ticket').onclick = null; $('#ticket').classList.add('torn'); play(); show(6); setTimeout(() => go('r1'), 1800); };
 
-let left = 5;
-for (let i=0;i<5;i++){
-  const c = el('button','candle'); c.setAttribute('aria-label','Blow out candle '+(i+1));
-  c.onclick = () => { if (c.classList.contains('out')) return; c.classList.add('out'); if (!--left){ $('#wish').textContent = 'Your wish is on its way ✨'; show(12); play(); } };
-  $('#candles').append(c);
+// room 1: torch
+const dk = $('#dark'), d = dk.getContext('2d'); let moved = 0;
+function paintDark(x,y){
+  dk.width = dk.clientWidth; dk.height = dk.clientHeight;
+  d.fillStyle = '#12070c'; d.fillRect(0,0,dk.width,dk.height);
+  if (x === undefined){ x = dk.width*.5; y = dk.height*.8; }
+  const g = d.createRadialGradient(x,y,10,x,y,85); g.addColorStop(0,'#000'); g.addColorStop(1,'#0000');
+  d.globalCompositeOperation = 'destination-out'; d.fillStyle = g; d.fillRect(0,0,dk.width,dk.height); d.globalCompositeOperation = 'source-over';
 }
-const grads = ['#ff9a8b,#ff5c8a','#b58cff,#6a3fb5','#2b3a7a,#14081f','#ffd27a,#ff7a5c'];
-CONFIG.photos.forEach((p,i) => {
-  const f = el('figure','pol'); f.tabIndex = 0; let pic;
-  if (p.src){ pic = el('img','pic'); pic.src = p.src; pic.alt = p.caption; }
-  else { pic = el('div','pic',p.emoji); pic.style.background = `linear-gradient(160deg,${grads[i%4]})`; }
-  f.append(pic, el('p','',p.caption)); $('#wall').append(f);
-});
-CONFIG.reasons.forEach(r => {
-  const b = el('button','card'), s = el('span'); s.append(el('i','','♥'), el('i','',r)); b.append(s);
-  b.onclick = () => { b.classList.toggle('on'); burst(b.getBoundingClientRect().x+75, b.getBoundingClientRect().y+90, 20); };
-  $('#cards').append(b);
-});
-$('#read').onclick = () => {
-  $('#read').hidden = true; $('#paper').hidden = false; let i = 0;
-  const t = setInterval(() => { $('#paper').textContent = CONFIG.letter.slice(0,++i); if (i >= CONFIG.letter.length) clearInterval(t); }, 35);
-};
-let dodges = 0;
-function dodge(){
-  const words = ['Are you sure?','Nice try!','Nope 😄','Try the other one'];
-  $('#no').textContent = words[dodges++ % words.length];
-  $('#no').style.transform = `translate(${(Math.random()-.5)*160}px,${(Math.random()-.5)*140}px)`;
-}
-$('#no').onpointerenter = dodge; $('#no').onclick = dodge;
-$('#yes').onclick = () => { $('#no').hidden = true; $('#final').hidden = false; show(20); play(); };
+function lit(){ if (dk.hidden) return; dk.hidden = true; $('#p1').hidden = $('#n1').hidden = false; $('#lights').hidden = true; $('#h1t').textContent = 'There you are.'; show(4); }
+function torch(e){ const r = dk.getBoundingClientRect(); paintDark(e.clientX-r.x, e.clientY-r.y); if (++moved > 70) lit(); }
+dk.onpointerdown = torch; dk.onpointermove = torch; $('#lights').onclick = lit;
 
-// balloons
-const words = CONFIG.words; let popped = 0;
-words.forEach((w,i) => {
-  const b = el('button','bal','♥'); b.setAttribute('aria-label','Pop balloon '+(i+1));
-  b.style.background = `radial-gradient(circle at 30% 30%,#fff8,${colors[i%5]} 45%)`;
-  b.onclick = () => { if (b.classList.contains('popped')) return; const r = b.getBoundingClientRect(); burst(r.x+42, r.y+50, 40); b.classList.add('popped'); b.style.background = 'none'; b.textContent = w;
-    if (++popped === words.length){ $('#balMsg').textContent = words.join(' ') + ' ♥'; show(6); } };
-  $('#balloons').append(b);
-});
-// swipe across candles
-$('#candles').addEventListener('pointermove', e => document.elementFromPoint(e.clientX,e.clientY)?.closest('.candle')?.click());
-$('#candles').addEventListener('pointerdown', e => e.target.releasePointerCapture?.(e.pointerId));
-// catch hearts
-let score = 0, spawner;
-$('#start').onclick = () => {
-  $('#start').hidden = true;
-  spawner = setInterval(() => {
-    const h = el('button','fall','♥'); h.style.left = Math.random()*($('#arena').clientWidth-60)+'px';
-    h.setAttribute('aria-label','catch heart'); h.onanimationend = () => h.remove();
-    h.onpointerdown = h.onclick = () => {
-      if (!h.isConnected || score >= 15) return; const r = h.getBoundingClientRect(); burst(r.x+30,r.y+30,14); h.remove();
-      $('#meter').value = ++score; $('#gameMsg').textContent = score+' / 15';
-      if (score === 15){ clearInterval(spawner); document.querySelectorAll('.fall').forEach(x => x.remove()); $('#gameMsg').textContent = 'You caught it. My heart was yours already ♥'; show(8); }
-    };
-    $('#arena').append(h);
-    setTimeout(() => h.remove(), 3300);
-  }, 600);
-};
-// scratch card
-$('#secretMsg').textContent = CONFIG.secret;
-const sc = $('#sc'), sx = sc.getContext('2d'); let strokes = 0, painted = false;
-function paint(){
-  if (painted || !sc.clientWidth) return; painted = true; sc.width = sc.clientWidth; sc.height = sc.clientHeight;
-  const g = sx.createLinearGradient(0,0,sc.width,sc.height); g.addColorStop(0,'#b8862f'); g.addColorStop(.5,'#ffe3a0'); g.addColorStop(1,'#b8862f');
-  sx.fillStyle = g; sx.fillRect(0,0,sc.width,sc.height); sx.fillStyle = '#3a1248'; sx.font = '700 24px serif'; sx.textAlign = 'center'; sx.fillText('Scratch here ♥', sc.width/2, sc.height/2);
+// room 2: develop
+let dev = 0;
+function develop(n){
+  if (dev >= 100) return; dev = Math.min(100, dev+n); const k = 1-dev/100;
+  $('#devImg').style.filter = `blur(${18*k}px) sepia(${k}) brightness(${1+.6*k}) contrast(${1-.5*k})`; $('#dm').value = dev;
+  if (dev === 100){ $('#p2').hidden = $('#n2').hidden = false; $('#devNow').hidden = true; show(4); }
 }
-new ResizeObserver(paint).observe(sc);
-function reveal(){ if (sc.hidden) return; sc.hidden = true; $('#reveal').hidden = true; show(5); }
-function scratch(e){ const r = sc.getBoundingClientRect(); sx.globalCompositeOperation = 'destination-out'; sx.beginPath(); sx.arc(e.clientX-r.x, e.clientY-r.y, 24, 0, 7); sx.fill(); if (++strokes > 90) reveal(); }
-sc.onpointerdown = scratch; sc.onpointermove = e => { if (e.buttons) scratch(e); };
-$('#reveal').onclick = reveal;
-// gift wheel
-CONFIG.gifts.forEach((g,i) => { const s = el('span','',g[0]); s.style.transform = `rotate(${i*60+30}deg) translateY(-92px)`; $('#wheel').append(s); });
-let turn = 0;
-$('#spin').onclick = () => {
-  const i = Math.random()*6|0; turn += 1800 + (360 - (i*60+30) - turn%360 + 360)%360;
-  $('#spin').disabled = true; $('#prize').textContent = '…'; $('#wheel').style.transform = `rotate(${turn}deg)`;
-  setTimeout(() => { $('#spin').disabled = false; $('#spin').textContent = 'Spin again'; $('#prize').textContent = 'You won: ' + CONFIG.gifts[i][1]; show(5); }, 4100);
-};
+$('#devWrap').onpointermove = () => develop(1.2); $('#devWrap').onpointerdown = () => develop(3); $('#devNow').onclick = () => develop(100);
+
+// room 3: puzzle
+let order = [4,0,7,2,8,1,5,3,6], pick = null;
+const tiles = order.map((_,i) => { const b = document.createElement('button'); b.setAttribute('aria-label','Puzzle piece '+(i+1)); b.onclick = () => choose(i); $('#puzzle').append(b); return b; });
+function draw(){ tiles.forEach((b,i) => { const p = order[i]; b.style.backgroundPosition = `${(p%3)*50}% ${Math.floor(p/3)*50}%`; }); }
+function choose(i){
+  if (order.every((p,k) => p === k)) return;
+  if (pick === null){ pick = i; tiles[i].classList.add('pick'); return; }
+  tiles[pick].classList.remove('pick'); [order[i],order[pick]] = [order[pick],order[i]]; pick = null; draw(); check();
+}
+function check(){ if (order.every((p,k) => p === k)){ $('#puzzle').classList.add('done'); $('#p3').hidden = $('#n3').hidden = false; $('#solve').hidden = true; show(6); } }
+$('#solve').onclick = () => { tiles.forEach(t => t.classList.remove('pick')); pick = null; order = [0,1,2,3,4,5,6,7,8]; draw(); check(); };
+draw();
+
+// room 4: hold to wish
+const hold = $('#hold'); let p = 0, holding = false, wished = false;
+setInterval(() => {
+  if (wished) return; p = holding ? p+2 : Math.max(0,p-3); hold.style.setProperty('--p',p);
+  if (p >= 100){ wished = true; $('#cake').textContent = '✨'; $('#wt').textContent = 'Your wish is on its way.'; hold.hidden = true; $('#n4').hidden = false; show(14); play(); }
+}, 50);
+hold.onpointerdown = () => holding = true;
+['pointerup','pointercancel','pointerleave','blur','keyup'].forEach(n => hold.addEventListener(n, () => holding = false));
+hold.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') holding = true; };
+hold.oncontextmenu = e => e.preventDefault();
+
+$('#open').onclick = () => { $('#open').hidden = true; $('#letter').textContent = CONFIG.letter + CONFIG.from; $('#letter').hidden = false; show(8); $('#letter').scrollIntoView({behavior:'smooth'}); };
 </script>
 </body>
 </html>
