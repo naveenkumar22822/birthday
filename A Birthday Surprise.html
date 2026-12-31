@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Birthday Surprise</title>
+<meta name="claude:search" content="An interactive birthday surprise website with a midnight countdown, a gift to open, fireworks, a cake with candles to blow out, photo memories, flip cards and a love letter.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#14081f;--plum:#3a1248;--rose:#ff5c8a;--gold:#ffd27a;--cream:#fff4ea}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at top,var(--plum),var(--night) 65%) fixed;color:var(--cream);font:500 20px/1.5 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.2}
+h1{font-size:clamp(54px,14vw,120px);color:var(--gold);text-shadow:0 0 30px #ff5c8a99}
+h2{font-size:clamp(42px,9vw,68px);color:var(--gold);margin-bottom:8px}
+button{font:700 20px 'Cormorant Garamond',serif;border:0;border-radius:40px;padding:12px 30px;background:linear-gradient(135deg,var(--rose),#c2367a);color:#fff;cursor:pointer;box-shadow:0 8px 24px #ff5c8a55}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.screen,section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 20px}
+.screen{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,var(--plum),var(--night) 70%);padding:20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.clock{display:flex;gap:10px;margin:26px 0}
+.clock div{width:76px;padding:12px 0;border-radius:16px;background:#ffffff14;border:1px solid #ffd27a55}
+.clock b{display:block;font-size:36px;color:var(--gold);font-variant-numeric:tabular-nums}
+.heart{font-size:64px;background:none;box-shadow:none;color:var(--rose);animation:beat 1.2s infinite}
+@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.gift{width:190px;height:170px;position:relative;margin:80px 0 30px;background:none;box-shadow:none;padding:0;border-radius:0;animation:bob 2s ease-in-out infinite}
+.gift i{position:absolute;display:block}
+.box{inset:40px 10px 0;background:linear-gradient(var(--rose),#a82465);border-radius:8px}
+.lid{left:0;right:0;top:14px;height:38px;background:#ff7aa0;border-radius:8px;transition:transform .8s,opacity .8s}
+.rib{left:82px;width:26px;top:14px;bottom:0;background:var(--gold)}
+.bow{left:55px;top:-16px;width:80px;height:32px;border:9px solid var(--gold);border-radius:50%;transition:opacity .4s}
+.open .lid{transform:translate(70px,-150px) rotate(40deg);opacity:0}.open .bow{opacity:0}
+@keyframes bob{50%{transform:translateY(-12px) rotate(2deg)}}
+</style>
+<div class="screen" id="lock">
+  <button class="heart" id="secret" aria-label="heart">♥</button>
+  <h2>Something is waiting for you</h2>
+  <p>It opens the moment your day begins.</p>
+  <div class="clock"><div><b id="d">0</b>days</div><div><b id="h">0</b>hours</div><div><b id="m">0</b>mins</div><div><b id="s">0</b>secs</div></div>
+  <p><em>No peeking.</em></p>
+</div>
+<div class="screen" id="giftScreen" hidden>
+  <h2>For you, <span class="nm"></span></h2>
+  <button class="gift" id="gift" aria-label="Open your gift"><i class="box"></i><i class="lid"></i><i class="rib"></i><i class="bow"></i></button>
+  <p>Tap your gift. Turn your sound on.</p>
+</div>
+
+<main id="main" hidden>
+<style>
+.hero p{max-width:520px;font-size:24px}
+.down{margin-top:36px}
+</style>
+<section class="hero">
+  <p>1 January</p>
+  <h1>Happy Birthday<br><span class="nm"></span></h1>
+  <p>The whole world sets off fireworks on your day. I think it knows.</p>
+  <button class="down" data-go="#balS">Start the party ↓</button>
+</section>
+
+<style>
+.balloons{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:36px 0 60px;max-width:520px}
+.bal{width:84px;height:104px;padding:0;border-radius:50% 50% 48% 48%;position:relative;animation:bob 2.4s ease-in-out infinite;font-size:24px}
+.bal:nth-child(even){animation-delay:-1.2s}
+.bal::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:40px;background:#fff6}
+.bal.popped{background:none;box-shadow:none;animation:none;color:var(--gold);font:36px 'Great Vibes',cursive}
+.bal.popped::after{display:none}
+</style>
+<section id="balS">
+  <h2>Pop the balloons</h2>
+  <p>Each one hides a word. Pop them all.</p>
+  <div class="balloons" id="balloons"></div>
+  <p id="balMsg" aria-live="polite"></p>
+  <button data-go="#cakeS">Your cake is waiting ↓</button>
+</section>
+
+<style>
+.cake{position:relative;width:280px;height:250px;margin:30px 0}
+.tier{position:absolute;left:50%;transform:translateX(-50%);border-radius:14px 14px 6px 6px;background:linear-gradient(#fff4ea 0 18px,#ff8fb0 18px,#d9477f)}
+.t1{width:270px;height:80px;bottom:0}.t2{width:200px;height:70px;bottom:78px}
+.candles{touch-action:none;position:absolute;bottom:146px;left:0;right:0;display:flex;justify-content:center;gap:22px}
+.candle{width:22px;height:96px;background:none;box-shadow:none;border-radius:0;padding:0;position:relative}
+.candle::after{content:"";position:absolute;bottom:0;left:6px;width:10px;height:58px;background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#fff 6px 12px);border-radius:3px}
+.candle::before{content:"";position:absolute;bottom:60px;left:3px;width:16px;height:28px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff,#ffd27a 40%,#ff7a2f);box-shadow:0 0 24px 8px #ffb34788;animation:flick .25s infinite alternate}
+.candle.out::before{display:none}
+@keyframes flick{to{transform:scale(.88,1.08) rotate(3deg)}}
+</style>
+<section id="cakeS">
+  <h2>Make a wish</h2>
+  <p>Close your eyes, wish, then swipe across the flames to blow them out.</p>
+  <div class="cake"><div class="candles" id="candles"></div><div class="tier t2"></div><div class="tier t1"></div></div>
+  <p id="wish" aria-live="polite"></p>
+  <button data-go="#gameS">Play a little game ↓</button>
+</section>
+
+<style>
+#arena{position:relative;width:min(520px,100%);height:380px;margin:20px 0;border-radius:24px;border:1px solid #ffd27a55;background:#ffffff0d;overflow:hidden;touch-action:manipulation}
+#arena .fall{position:absolute;top:-60px;width:60px;height:60px;padding:0;background:none;box-shadow:none;font-size:42px;color:var(--rose);animation:drop 3.2s linear forwards}
+@keyframes drop{to{top:100%}}
+#start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+meter{width:min(320px,90%);height:22px}
+</style>
+<section id="gameS">
+  <h2>Catch my heart</h2>
+  <p>Tap 15 falling hearts to fill the love meter.</p>
+  <div id="arena"><button id="start">Play ♥</button></div>
+  <meter id="meter" min="0" max="15" value="0" aria-label="love meter"></meter>
+  <p id="gameMsg" aria-live="polite">0 / 15</p>
+  <button data-go="#memS">Our memories ↓</button>
+</section>
+
+<style>
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;margin:28px 0;max-width:900px}
+.pol{background:var(--cream);color:#3a1248;padding:12px 12px 8px;width:230px;border-radius:4px;box-shadow:0 14px 34px #0008;transform:rotate(-4deg);transition:transform .3s}
+.pol:nth-child(even){transform:rotate(4deg)}
+.pol:hover,.pol:focus{transform:scale(1.08)}
+.pic{width:206px;height:206px;display:grid;place-items:center;font-size:74px;object-fit:cover}
+.pol p{font-family:'Great Vibes',cursive;font-size:28px}
+</style>
+<section id="memS">
+  <h2>Little moments, big love</h2>
+  <div class="wall" id="wall"></div>
+  <button data-go="#whyS">Why I love you ↓</button>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;width:min(760px,100%);margin:28px 0}
+.card{height:180px;perspective:800px;background:none;box-shadow:none;padding:0;border-radius:18px}
+.card span{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s}
+.card.on span{transform:rotateY(180deg)}
+.card i{position:absolute;inset:0;display:grid;place-items:center;padding:14px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-style:normal}
+.card i:first-child{background:linear-gradient(135deg,#7b2a7a,#c2367a);font-size:52px;color:var(--gold)}
+.card i:last-child{background:var(--cream);color:#3a1248;transform:rotateY(180deg)}
+</style>
+<section id="whyS">
+  <h2>Reasons I love you</h2>
+  <p>Tap each card.</p>
+  <div class="cards" id="cards"></div>
+  <button data-go="#scratchS">A secret ↓</button>
+</section>
+
+<style>
+.scratch{position:relative;width:min(340px,100%);height:200px;margin:24px 0;border-radius:18px;overflow:hidden;background:var(--cream);color:#3a1248;display:grid;place-items:center;padding:20px}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+</style>
+<section id="scratchS">
+  <h2>A secret message</h2>
+  <p>Scratch the gold card with your finger.</p>
+  <div class="scratch"><p id="secretMsg"></p><canvas id="sc" aria-label="scratch card"></canvas></div>
+  <button id="reveal">Reveal it for me</button><br>
+  <button data-go="#wheelS">Spin for your gift ↓</button>
+</section>
+
+<style>
+.wheelbox{position:relative;margin:30px 0 16px}
+.wheelbox::before{content:"▼";position:absolute;top:-26px;left:50%;transform:translateX(-50%);color:var(--gold);z-index:1}
+#wheel{width:280px;height:280px;border-radius:50%;border:8px solid var(--gold);position:relative;transition:transform 4s cubic-bezier(.15,.7,.1,1);background:conic-gradient(#c2367a 0 60deg,#6a3fb5 0 120deg,#ff5c8a 0 180deg,#7b2a7a 0 240deg,#d9477f 0 300deg,#4b2a8a 0)}
+#wheel span{position:absolute;left:50%;top:50%;margin:-20px;font-size:32px;width:40px;height:40px;line-height:40px}
+</style>
+<section id="wheelS">
+  <h2>Your birthday gift</h2>
+  <div class="wheelbox"><div id="wheel"></div></div>
+  <button id="spin">Spin the wheel</button>
+  <p id="prize" aria-live="polite" style="font-size:28px;min-height:90px"></p>
+  <button data-go="#letterS">One more thing ↓</button>
+</section>
+
+<style>
+.paper{background:var(--cream);color:#3a1248;max-width:600px;width:100%;padding:34px 26px;border-radius:8px;text-align:left;white-space:pre-wrap;min-height:380px;box-shadow:0 20px 60px #0009;margin:24px 0;font-size:22px}
+</style>
+<section id="letterS">
+  <h2>A letter for you</h2>
+  <button id="read">💌 Open the letter</button>
+  <div class="paper" id="paper" hidden></div>
+  <button data-go="#endS">The last surprise ↓</button>
+</section>
+
+<style>
+.ask{display:flex;gap:18px;margin:30px;position:relative;min-height:60px}
+#no{background:#ffffff22;box-shadow:none;transition:transform .2s}
+</style>
+<section id="endS">
+  <h2>One last question</h2>
+  <p style="font-size:28px">Will you let me celebrate every birthday with you?</p>
+  <div class="ask"><button id="yes">Yes ♥</button><button id="no">No</button></div>
+  <h1 id="final" hidden>Forever it is</h1>
+  <p id="sign"></p>
+</section>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+// ===== PERSONALISE HERE =====
+const CONFIG = {
+  name: "My Love",
+  from: "Yours, always",
+  unlock: new Date(2027, 0, 1, 0, 0, 0),   // midnight on her phone's clock
+  photos: [ // set src to an image to replace the emoji
+    {emoji:"🌅", caption:"Our first hello", src:""},
+    {emoji:"☕", caption:"Endless talks", src:""},
+    {emoji:"🌙", caption:"Late night calls", src:""},
+    {emoji:"✨", caption:"More to come", src:""}
+  ],
+  reasons: ["Your smile fixes my worst days.","You listen, even to my silliest stories.","You make ordinary days feel special.","Your kind heart.","The way you laugh.","With you, I feel at home."],
+  words: ["You","are","my","favorite","person"],
+  secret: "Another year of you is the best gift I could ask for.",
+  gifts: [["🍽️","a dinner date"],["🎬","a movie night, your pick"],["🥞","breakfast in bed"],["🌆","a long walk together"],["🌟","one wish, anything reasonable"],["🤗","unlimited hugs all day"]],
+  letter: "My love,\n\nWhile everyone else is celebrating a new year, I am celebrating you.\n\nThank you for your patience, your laughter and the way you care. You make my life warmer just by being in it.\n\nI hope this year gives you everything you have been quietly wishing for. I want to be there when it does.\n\nHappy birthday.\n\nI love you."
+};
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+document.querySelectorAll('.nm').forEach(e => e.textContent = CONFIG.name);
+$('#sign').textContent = CONFIG.from;
+
+// countdown (tap the heart 5 times to preview)
+let taps = 0, timer = setInterval(tick, 1000);
+function unlock(){ clearInterval(timer); $('#lock').hidden = true; $('#giftScreen').hidden = false; }
+function tick(){
+  let t = Math.floor((CONFIG.unlock - Date.now()) / 1000);
+  if (t <= 0) return unlock();
+  $('#d').textContent = Math.floor(t/86400); $('#h').textContent = Math.floor(t/3600)%24;
+  $('#m').textContent = Math.floor(t/60)%60; $('#s').textContent = t%60;
+}
+tick();
+$('#secret').onclick = () => { if (++taps >= 5) unlock(); };
+
+// fireworks, confetti, floating hearts
+const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], W, H;
+function size(){ const r = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W*r; cv.height = H*r; cx.setTransform(r,0,0,r,0,0); }
+size(); addEventListener('resize', size);
+const colors = ['#ff5c8a','#ffd27a','#fff4ea','#b58cff','#6fe3d6'];
+function burst(x, y, n = 70){
+  const c = colors[Math.random()*colors.length|0];
+  for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, v = 2+Math.random()*4; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,life:1,c,r:2.5}); }
+}
+function show(count){ for (let i=0;i<count;i++) setTimeout(() => burst(W*(.1+Math.random()*.8), H*(.1+Math.random()*.45)), i*350); }
+let frame = 0;
+(function loop(){
+  requestAnimationFrame(loop); cx.clearRect(0,0,W,H);
+  if (++frame % 25 === 0 && !$('#main').hidden) parts.push({x:Math.random()*W,y:H+10,vx:0,vy:-1-Math.random(),g:0,life:2.5,c:'#ff5c8a',h:10+Math.random()*16});
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts){
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .98; p.life -= p.h ? .004 : .014;
+    cx.globalAlpha = Math.min(1, p.life) * (p.h ? .45 : 1); cx.fillStyle = p.c;
+    if (p.h){ cx.font = p.h+'px serif'; cx.fillText('♥', p.x + Math.sin(p.y/40)*12, p.y); }
+    else { cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); }
+  }
+  cx.globalAlpha = 1;
+})();
+addEventListener('pointerdown', e => { if (!$('#main').hidden && !e.target.closest('button')) burst(e.clientX, e.clientY, 24); });
+
+// music: the Happy Birthday melody played as a soft music box
+let audio;
+function play(){
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
+    const notes = [[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
+    let t = audio.currentTime + .2;
+    for (const [f,b] of notes){
+      const o = audio.createOscillator(), g = audio.createGain(); o.type = 'triangle'; o.frequency.value = f*1;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+b*.55);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t+b*.6); t += b*.5;
+    }
+  } catch(e) {}
+}
+
+$('#gift').onclick = () => {
+  $('#gift').onclick = null; $('#gift').classList.add('open'); play(); show(10);
+  setTimeout(() => { $('#giftScreen').hidden = true; $('#main').hidden = false; scrollTo(0,0); show(8); }, 1500);
+};
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => $(b.dataset.go).scrollIntoView({behavior:'smooth'}));
+
+let left = 5;
+for (let i=0;i<5;i++){
+  const c = el('button','candle'); c.setAttribute('aria-label','Blow out candle '+(i+1));
+  c.onclick = () => { if (c.classList.contains('out')) return; c.classList.add('out'); if (!--left){ $('#wish').textContent = 'Your wish is on its way ✨'; show(12); play(); } };
+  $('#candles').append(c);
+}
+const grads = ['#ff9a8b,#ff5c8a','#b58cff,#6a3fb5','#2b3a7a,#14081f','#ffd27a,#ff7a5c'];
+CONFIG.photos.forEach((p,i) => {
+  const f = el('figure','pol'); f.tabIndex = 0; let pic;
+  if (p.src){ pic = el('img','pic'); pic.src = p.src; pic.alt = p.caption; }
+  else { pic = el('div','pic',p.emoji); pic.style.background = `linear-gradient(160deg,${grads[i%4]})`; }
+  f.append(pic, el('p','',p.caption)); $('#wall').append(f);
+});
+CONFIG.reasons.forEach(r => {
+  const b = el('button','card'), s = el('span'); s.append(el('i','','♥'), el('i','',r)); b.append(s);
+  b.onclick = () => { b.classList.toggle('on'); burst(b.getBoundingClientRect().x+75, b.getBoundingClientRect().y+90, 20); };
+  $('#cards').append(b);
+});
+$('#read').onclick = () => {
+  $('#read').hidden = true; $('#paper').hidden = false; let i = 0;
+  const t = setInterval(() => { $('#paper').textContent = CONFIG.letter.slice(0,++i); if (i >= CONFIG.letter.length) clearInterval(t); }, 35);
+};
+let dodges = 0;
+function dodge(){
+  const words = ['Are you sure?','Nice try!','Nope 😄','Try the other one'];
+  $('#no').textContent = words[dodges++ % words.length];
+  $('#no').style.transform = `translate(${(Math.random()-.5)*160}px,${(Math.random()-.5)*140}px)`;
+}
+$('#no').onpointerenter = dodge; $('#no').onclick = dodge;
+$('#yes').onclick = () => { $('#no').hidden = true; $('#final').hidden = false; show(20); play(); };
+
+// balloons
+const words = CONFIG.words; let popped = 0;
+words.forEach((w,i) => {
+  const b = el('button','bal','♥'); b.setAttribute('aria-label','Pop balloon '+(i+1));
+  b.style.background = `radial-gradient(circle at 30% 30%,#fff8,${colors[i%5]} 45%)`;
+  b.onclick = () => { if (b.classList.contains('popped')) return; const r = b.getBoundingClientRect(); burst(r.x+42, r.y+50, 40); b.classList.add('popped'); b.style.background = 'none'; b.textContent = w;
+    if (++popped === words.length){ $('#balMsg').textContent = words.join(' ') + ' ♥'; show(6); } };
+  $('#balloons').append(b);
+});
+// swipe across candles
+$('#candles').addEventListener('pointermove', e => document.elementFromPoint(e.clientX,e.clientY)?.closest('.candle')?.click());
+$('#candles').addEventListener('pointerdown', e => e.target.releasePointerCapture?.(e.pointerId));
+// catch hearts
+let score = 0, spawner;
+$('#start').onclick = () => {
+  $('#start').hidden = true;
+  spawner = setInterval(() => {
+    const h = el('button','fall','♥'); h.style.left = Math.random()*($('#arena').clientWidth-60)+'px';
+    h.setAttribute('aria-label','catch heart'); h.onanimationend = () => h.remove();
+    h.onpointerdown = h.onclick = () => {
+      if (!h.isConnected || score >= 15) return; const r = h.getBoundingClientRect(); burst(r.x+30,r.y+30,14); h.remove();
+      $('#meter').value = ++score; $('#gameMsg').textContent = score+' / 15';
+      if (score === 15){ clearInterval(spawner); document.querySelectorAll('.fall').forEach(x => x.remove()); $('#gameMsg').textContent = 'You caught it. My heart was yours already ♥'; show(8); }
+    };
+    $('#arena').append(h);
+    setTimeout(() => h.remove(), 3300);
+  }, 600);
+};
+// scratch card
+$('#secretMsg').textContent = CONFIG.secret;
+const sc = $('#sc'), sx = sc.getContext('2d'); let strokes = 0, painted = false;
+function paint(){
+  if (painted || !sc.clientWidth) return; painted = true; sc.width = sc.clientWidth; sc.height = sc.clientHeight;
+  const g = sx.createLinearGradient(0,0,sc.width,sc.height); g.addColorStop(0,'#b8862f'); g.addColorStop(.5,'#ffe3a0'); g.addColorStop(1,'#b8862f');
+  sx.fillStyle = g; sx.fillRect(0,0,sc.width,sc.height); sx.fillStyle = '#3a1248'; sx.font = '700 24px serif'; sx.textAlign = 'center'; sx.fillText('Scratch here ♥', sc.width/2, sc.height/2);
+}
+new ResizeObserver(paint).observe(sc);
+function reveal(){ if (sc.hidden) return; sc.hidden = true; $('#reveal').hidden = true; show(5); }
+function scratch(e){ const r = sc.getBoundingClientRect(); sx.globalCompositeOperation = 'destination-out'; sx.beginPath(); sx.arc(e.clientX-r.x, e.clientY-r.y, 24, 0, 7); sx.fill(); if (++strokes > 90) reveal(); }
+sc.onpointerdown = scratch; sc.onpointermove = e => { if (e.buttons) scratch(e); };
+$('#reveal').onclick = reveal;
+// gift wheel
+CONFIG.gifts.forEach((g,i) => { const s = el('span','',g[0]); s.style.transform = `rotate(${i*60+30}deg) translateY(-92px)`; $('#wheel').append(s); });
+let turn = 0;
+$('#spin').onclick = () => {
+  const i = Math.random()*6|0; turn += 1800 + (360 - (i*60+30) - turn%360 + 360)%360;
+  $('#spin').disabled = true; $('#prize').textContent = '…'; $('#wheel').style.transform = `rotate(${turn}deg)`;
+  setTimeout(() => { $('#spin').disabled = false; $('#spin').textContent = 'Spin again'; $('#prize').textContent = 'You won: ' + CONFIG.gifts[i][1]; show(5); }, 4100);
+};
+</script>
+</body>
+</html>
